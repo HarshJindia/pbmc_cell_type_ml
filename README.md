@@ -1,8 +1,8 @@
-# PBMC cell-type classification with machine learning
+# PBMC cell type classification with machine learning
 
 ![Benchmark checks](https://github.com/HarshJindia/pbmc_cell_type_ml/actions/workflows/checks.yml/badge.svg)
 
-A reproducible R workflow that compares Random Forest and XGBoost for broad immune-cell classification using the public 10x Genomics PBMC 3k dataset.
+This project compares Random Forest and XGBoost for cell type classification in the public PBMC 3k dataset from 10x Genomics. I used Seurat for preprocessing and PCA before training both models in R.
 
 ## Results
 
@@ -11,7 +11,7 @@ A reproducible R workflow that compares Random Forest and XGBoost for broad immu
 | Random Forest | 97.55% | 0.883 |
 | XGBoost | 98.49% | 0.988 |
 
-The benchmark used 2,108 training cells, 530 test cells and 20 principal components. The saved XGBoost classifier correctly classified 522 of the 530 held-out cells after correcting the probability-matrix decoding. This evaluation uses the original trained models and split; no retraining, new labels or test-set tuning was performed. See the [comparison table](results/tables/model_comparison_summary.csv) and [verification notes](docs/xgboost_evaluation.md).
+I used the same 20 principal components and the same split for both models: 2,108 training cells and 530 test cells. After fixing how the XGBoost probabilities were read, the original model correctly predicted 522 of the 530 test cells. Neither model was retrained, and the split and labels remain unchanged. See the [comparison table](results/tables/model_comparison_summary.csv) and [verification notes](docs/xgboost_evaluation.md).
 
 | Random Forest confusion matrix | XGBoost confusion matrix |
 | --- | --- |
@@ -51,11 +51,11 @@ The original Seurat snapshot is preserved under `results/source_snapshot/`. To l
 
 | Path | Purpose |
 | --- | --- |
-| [src/](src/) | Package installation and end-to-end classification script |
+| [src/](src/) | Package installation and end to end classification script |
 | [results/figures/](results/figures/) | UMAPs, confusion matrices and PCA feature importance |
 | [results/tables/](results/tables/) | Marker tables, model comparison and evaluation results |
 | [results/](results/) | Saved trained models, original source snapshot and corrected evaluation artifacts |
 
-## Interpretation and limitations
+## What the results tell us
 
-The target labels are marker-derived annotations, rather than independently validated clinical labels. Feature selection and clustering use the full dataset before the cell-level split, and cells share the same source sample. Consequently, the held-out metrics describe this internal exercise, not generalization to new donors or datasets. A future evaluation should split by donor and fit all data-dependent preprocessing within the training partition.
+The labels come from marker based annotation, and feature selection and clustering were done before splitting the cells. All cells also come from the same sample. The accuracy therefore shows how well the models recover those labels within this dataset. Testing on other donors would need a separate split and preprocessing fitted on the training data.
