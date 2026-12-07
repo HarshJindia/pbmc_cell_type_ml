@@ -1,5 +1,7 @@
 # PBMC cell-type classification with machine learning
 
+![Benchmark checks](https://github.com/HarshJindia/pbmc_cell_type_ml/actions/workflows/checks.yml/badge.svg)
+
 A reproducible R workflow that compares Random Forest and XGBoost for broad immune-cell classification using the public 10x Genomics PBMC 3k dataset.
 
 ## Results
@@ -7,13 +9,13 @@ A reproducible R workflow that compares Random Forest and XGBoost for broad immu
 | Model | Accuracy | Macro F1 |
 | --- | ---: | ---: |
 | Random Forest | 97.55% | 0.883 |
-| XGBoost | 17.36% | 0.142 |
+| XGBoost | 98.49% | 0.988 |
 
-The recorded run used 2,108 training cells, 530 test cells and 20 principal components. Random Forest performed substantially better in this particular experiment; the low XGBoost performance is retained as a result rather than hidden. These metrics are reproducible targets from the committed [comparison table](results/tables/model_comparison_summary.csv), not a claim of external validation.
+The benchmark used 2,108 training cells, 530 test cells and 20 principal components. The saved XGBoost classifier correctly classified 522 of the 530 held-out cells after correcting the probability-matrix decoding. This evaluation uses the original trained models and split; no retraining, new labels or test-set tuning was performed. See the [comparison table](results/tables/model_comparison_summary.csv) and [verification notes](docs/xgboost_evaluation.md).
 
-| Marker-derived cell types | Random Forest confusion matrix |
+| Random Forest confusion matrix | XGBoost confusion matrix |
 | --- | --- |
-| ![Marker-derived cell types](results/figures/umap_assigned_cell_types.png) | ![Random Forest confusion matrix](results/figures/rf_confusion_matrix.png) |
+| ![Random Forest confusion matrix](results/figures/rf_confusion_matrix.png) | ![XGBoost confusion matrix](results/figures/xgb_confusion_matrix.png) |
 
 ## Analysis workflow
 
@@ -35,6 +37,16 @@ Rscript src/train_pbmc_cell_type_classifier.R
 
 The workflow downloads the public data automatically and writes figures and tables under `results/`. R packages include Seurat, Matrix, dplyr, ggplot2, randomForest and xgboost.
 
+To verify the published comparison directly from the original stored artifacts, without retraining:
+
+```bash
+python -m pip install -r requirements-audit.txt
+python src/verify_saved_xgb.py
+Rscript tests/test_xgb_decode.R
+```
+
+The original Seurat snapshot is preserved under `results/source_snapshot/`. To load the object with the corrected prediction metadata and save a local RDS, run `Rscript src/load_corrected_object.R`.
+
 ## Repository contents
 
 | Path | Purpose |
@@ -42,7 +54,7 @@ The workflow downloads the public data automatically and writes figures and tabl
 | [src/](src/) | Package installation and end-to-end classification script |
 | [results/figures/](results/figures/) | UMAPs, confusion matrices and PCA feature importance |
 | [results/tables/](results/tables/) | Marker tables, model comparison and evaluation results |
-| [results/](results/) | Saved object and model artifacts |
+| [results/](results/) | Saved trained models, original source snapshot and corrected evaluation artifacts |
 
 ## Interpretation and limitations
 

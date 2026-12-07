@@ -1,0 +1,26 @@
+"True","Predicted","Freq"
+"B","B",9
+"CD14+ Mono","B",24
+"Memory CD4 T","B",52
+"NK","B",20
+"Platelet","B",1
+"B","CD14+ Mono",12
+"CD14+ Mono","CD14+ Mono",19
+"Memory CD4 T","CD14+ Mono",62
+"NK","CD14+ Mono",15
+"Platelet","CD14+ Mono",0
+"B","Memory CD4 T",14
+"CD14+ Mono","Memory CD4 T",21
+"Memory CD4 T","Memory CD4 T",47
+"NK","Memory CD4 T",18
+"Platelet","Memory CD4 T",1
+"B","NK",17
+"CD14+ Mono","NK",24
+"Memory CD4 T","NK",53
+"NK","NK",17
+"Platelet","NK",1
+"B","Platelet",17
+"CD14+ Mono","Platelet",15
+"Memory CD4 T","Platelet",51
+"NK","Platelet",20
+"Platelet","Platelet",0

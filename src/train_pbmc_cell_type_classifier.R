@@ -25,6 +25,7 @@ set.seed(42)
 # Paths
 # -----------------------------
 project_root <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+source(file.path(project_root, "src", "xgb_decode.R"))
 dir.create(file.path(project_root, "data", "raw"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(project_root, "results", "figures"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(project_root, "results", "tables"), recursive = TRUE, showWarnings = FALSE)
@@ -418,8 +419,12 @@ ggsave(
 message("Training XGBoost...")
 
 label_levels <- levels(y_train)
-y_train_num <- as.integer(y_train) - 1
-y_test_num  <- as.integer(y_test) - 1
+if (!identical(levels(y_test), label_levels)) {
+  stop("Training and test label levels differ.")
+}
+y_train_num <- match(as.character(y_train), label_levels) - 1L
+y_test_num  <- match(as.character(y_test), label_levels) - 1L
+stopifnot(!anyNA(y_train_num), !anyNA(y_test_num))
 
 dtrain <- xgb.DMatrix(data = as.matrix(x_train_pca), label = y_train_num)
 dtest  <- xgb.DMatrix(data = as.matrix(x_test_pca), label = y_test_num)
@@ -442,14 +447,7 @@ xgb_model <- xgb.train(
 )
 
 xgb_pred_prob <- predict(xgb_model, newdata = dtest)
-xgb_pred_mat <- matrix(
-  xgb_pred_prob,
-  ncol = length(label_levels),
-  byrow = TRUE
-)
-
-xgb_pred_num <- max.col(xgb_pred_mat) - 1
-xgb_pred <- factor(label_levels[xgb_pred_num + 1], levels = label_levels)
+xgb_pred <- decode_xgb_probabilities(xgb_pred_prob, nrow(x_test_pca), label_levels)
 
 xgb_accuracy <- mean(xgb_pred == y_test)
 xgb_macro_f1 <- macro_f1(y_test, xgb_pred)
@@ -534,16 +532,7 @@ xgb_all_prob <- predict(
   newdata = xgb.DMatrix(as.matrix(all_expr_pca))
 )
 
-xgb_all_mat <- matrix(
-  xgb_all_prob,
-  ncol = length(label_levels),
-  byrow = TRUE
-)
-
-xgb_all_pred <- factor(
-  label_levels[max.col(xgb_all_mat)],
-  levels = label_levels
-)
+xgb_all_pred <- decode_xgb_probabilities(xgb_all_prob, nrow(all_expr_pca), label_levels)
 
 names(rf_all_pred) <- rownames(all_expr_pca)
 names(xgb_all_pred) <- rownames(all_expr_pca)
